@@ -1,0 +1,8 @@
+day,topic,source,value,title,url
+2026-01-01,DEMO,A,100,,https://a.example/1
+2026-01-02,DEMO,A,105,,https://a.example/2
+2026-01-02,DEMO,B,105.1,,https://b.example/2
+2026-01-02,DEMO,A,,가상기업 실적 전망 수정,https://a.example/news
+2026-01-02,DEMO,B,,가상기업 실적 전망 수정,https://b.example/news
+2026-01-02,OTHER,A,100,,https://a.example/other
+2026-01-02,OTHER,B,110,,https://b.example/other
