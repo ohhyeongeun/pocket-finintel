@@ -9,6 +9,8 @@ from .sources import Direct, fed, ecb, FED, ECB
 from . import normalize
 
 URLS = {"ECB": ECB, "Fed": FED,
+        "연합뉴스": "https://www.yna.co.kr/rss/economy.xml",
+        "BBC": "https://feeds.bbci.co.uk/news/business/rss.xml",
         "DART": "https://dart.fss.or.kr/api/todayRSS.xml",
         "FRED": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DEXKOUS",
         "ECOS": "https://ecos.bok.or.kr/api/StatisticSearch/sample/json/kr/1/10/731Y001/D/{start}/{end}/0000001"}
