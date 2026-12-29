@@ -37,3 +37,15 @@ class Suite(unittest.TestCase):
         h = dict(risks=[], flags=[], events={}, title="SECRET")
         self.assertEqual(summarize(dict(warnings=[], headlines=[h]), "test", client), "ok")
         self.assertNotIn(b"SECRET", client.open.call_args.args[0].data)
+
+    def test_replay(self):
+        from pocket_finintel.bridge import replay
+        try:
+            import quant_portfolio_audit, ledger_bridge
+        except ImportError:
+            self.skipTest("optional sibling repositories")
+        rows = [dict(day=f"2025-01-{i:02}", topic="USD/KRW", source="ECB",
+                     value=100+i*i/100) for i in range(1, 23)]
+        self.assertTrue(replay(rows, "2025-01-22")["sandbox"]["reconciled"])
+        with self.assertRaises(ValueError):
+            replay(rows + [dict(rows[-1], value=200)], "2025-01-22")
