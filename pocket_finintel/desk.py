@@ -8,10 +8,11 @@ from . import brief
 from .feeds import collect
 from .analysis import classify, exposures, graph, review, early_warning
 from .bridge import replay
-from .analyst import summarize
+from .analyst import summarize, local_gguf
+from .dart import filings
 
 
-def build(rows, counts, today, integrate=False, model=None):
+def build(rows, counts, today, integrate=False, model=None, gguf=None):
     report = brief(rows, as_of=today, age=100)
     report["feeds"] = counts
     report["errors"] = [k for k, v in counts.items() if not isinstance(v, int)]
@@ -22,6 +23,7 @@ def build(rows, counts, today, integrate=False, model=None):
     review(news)
     report["warnings"] = early_warning(rows, today.isoformat())
     for key, enabled, fn in [("integration", integrate, lambda: replay(rows, today.isoformat())),
+                             ("gguf", gguf, lambda: local_gguf(report, gguf)),
                              ("analyst", model, lambda: summarize(report, model))]:
         if enabled:
             try:
@@ -52,7 +54,7 @@ article,details{background:white;border-radius:12px;padding:14px 18px;margin:8px
 section{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:8px}
 b,a{color:#096c68} strong{color:#ad411e} small{color:#506a78}
 summary{cursor:pointer;font-weight:bold}a{overflow-wrap:anywhere}
-</style><header>POCKET FININTEL / 1.0<h1>금융 정보 상황실</h1>""",
+</style><header>POCKET FININTEL / 1.1<h1>금융 정보 상황실</h1>""",
            e(report["as_of"]) + " UTC · 최근 100일 이내 수집 표본</header>"]
     for err in report["errors"]:
         out.append(f"<strong>확인 필요 · {e(err)}</strong><br>")
@@ -73,6 +75,11 @@ summary{cursor:pointer;font-weight:bold}a{overflow-wrap:anywhere}
         out.append(f"""<h2>ECB 환율 분석과 가상 결제</h2><article>{q['start']} ~ {q['end']} · {q['observations']}개 관측
         <p>누적 변동 {pct(q['total_return'])}　최대 낙폭 {pct(q['max_drawdown'])}　연율 변동성 {pct(q['annual_volatility'])}</p>
         <b>대사 일치</b> · {l['settled']}건 결제 · 중복 1건 제외 · {l['LUMA_minor']} LUMA 최소단위 → {l['NIMB_minor']} NIMB 최소단위</article>""")
+    if "gguf" in report:
+        out.append("<h2>로컬 모델 · 규칙 일치 검사</h2>")
+        for r in report["gguf"]["checks"]:
+            out.append(f'<article>{e(r["source"])} · 모델 {e(r["predicted"])} / 기준 {e(r["expected"])}</article>')
+        out.append("<small>검증 전 AI 초안은 desk.json에만 저장합니다. 경보 계산에 사용하지 않습니다.</small>")
     if "analyst" in report:
         out.append("<h2>로컬 AI 초안 · 검토 필요</h2><article>"+e(report["analyst"])+"</article>")
     out.append("<h2>제목에 함께 등장한 대상</h2>")
@@ -97,10 +104,29 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--integrate", action="store_true")
     parser.add_argument("--model")
+    parser.add_argument("--gguf", type=Path)
+    parser.add_argument("--dart-date")
     parser.add_argument("--out", type=Path, default=Path("private"))
     args = parser.parse_args()
     today = datetime.now(timezone.utc).date()
-    report = build(*collect(today), today, args.integrate, args.model)
+    if args.dart_date:
+        from datetime import date
+        try:
+            delta = (today - date.fromisoformat(args.dart_date)).days
+        except ValueError:
+            parser.error("--dart-date requires YYYY-MM-DD")
+        if not 0 <= delta <= 100:
+            parser.error("--dart-date must be within the last 100 UTC days")
+    rows, counts = collect(today)
+    if args.dart_date:
+        rows = [r for r in rows if r["source"] != "DART"]
+        try:
+            batch = filings(args.dart_date)
+            rows.extend(batch)
+            counts["DART"] = len(batch)
+        except Exception as exc:
+            counts["DART"] = type(exc).__name__
+    report = build(rows, counts, today, args.integrate, args.model, args.gguf)
     args.out.mkdir(parents=True, exist_ok=True)
     (args.out/"desk.json").write_text(json.dumps(report, ensure_ascii=False, allow_nan=False, indent=2), encoding="utf8")
     (args.out/"index.html").write_text(html(report), encoding="utf8")

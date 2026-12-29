@@ -1,0 +1,263 @@
+{
+  "backtest": {
+    "10": {
+      "tp": 4,
+      "fp": 147,
+      "fn": 36,
+      "tn": 7586,
+      "accuracy": 0.9764569664222308,
+      "precision": 0.026490066225165563,
+      "recall": 0.1,
+      "specificity": 0.9809905599379284,
+      "f1": 0.041884816753926704,
+      "events": {
+        "Korea IMF request": {
+          "anchor": "1997-11-21",
+          "first": "1997-11-05",
+          "last": "1997-11-20",
+          "eligible": 10,
+          "hits": [
+            "1997-11-20"
+          ]
+        },
+        "Lehman": {
+          "anchor": "2008-09-15",
+          "first": "2008-08-29",
+          "last": "2008-09-12",
+          "eligible": 10,
+          "hits": [
+            "2008-09-02",
+            "2008-09-08"
+          ]
+        },
+        "WHO pandemic": {
+          "anchor": "2020-03-11",
+          "first": "2020-02-26",
+          "last": "2020-03-10",
+          "eligible": 10,
+          "hits": [
+            "2020-03-02"
+          ]
+        },
+        "SVB": {
+          "anchor": "2023-03-10",
+          "first": "2023-02-24",
+          "last": "2023-03-09",
+          "eligible": 10,
+          "hits": []
+        }
+      },
+      "detected": 3,
+      "eligible": 7773,
+      "skipped": 0,
+      "no_alarm_accuracy": 0.9948539817316352
+    },
+    "5": {
+      "tp": 2,
+      "fp": 149,
+      "fn": 18,
+      "tn": 7604,
+      "accuracy": 0.9785153737295768,
+      "precision": 0.013245033112582781,
+      "recall": 0.1,
+      "specificity": 0.9807816329162905,
+      "f1": 0.023391812865497075,
+      "events": {
+        "Korea IMF request": {
+          "anchor": "1997-11-21",
+          "first": "1997-11-13",
+          "last": "1997-11-20",
+          "eligible": 5,
+          "hits": [
+            "1997-11-20"
+          ]
+        },
+        "Lehman": {
+          "anchor": "2008-09-15",
+          "first": "2008-09-08",
+          "last": "2008-09-12",
+          "eligible": 5,
+          "hits": [
+            "2008-09-08"
+          ]
+        },
+        "WHO pandemic": {
+          "anchor": "2020-03-11",
+          "first": "2020-03-04",
+          "last": "2020-03-10",
+          "eligible": 5,
+          "hits": []
+        },
+        "SVB": {
+          "anchor": "2023-03-10",
+          "first": "2023-03-03",
+          "last": "2023-03-09",
+          "eligible": 5,
+          "hits": []
+        }
+      },
+      "detected": 2,
+      "eligible": 7773,
+      "skipped": 0,
+      "no_alarm_accuracy": 0.9974269908658175
+    },
+    "20": {
+      "tp": 7,
+      "fp": 144,
+      "fn": 73,
+      "tn": 7549,
+      "accuracy": 0.9720828508941207,
+      "precision": 0.046357615894039736,
+      "recall": 0.0875,
+      "specificity": 0.9812816846483816,
+      "f1": 0.06060606060606061,
+      "events": {
+        "Korea IMF request": {
+          "anchor": "1997-11-21",
+          "first": "1997-10-22",
+          "last": "1997-11-20",
+          "eligible": 20,
+          "hits": [
+            "1997-10-22",
+            "1997-10-27",
+            "1997-10-28",
+            "1997-11-20"
+          ]
+        },
+        "Lehman": {
+          "anchor": "2008-09-15",
+          "first": "2008-08-15",
+          "last": "2008-09-12",
+          "eligible": 20,
+          "hits": [
+            "2008-09-02",
+            "2008-09-08"
+          ]
+        },
+        "WHO pandemic": {
+          "anchor": "2020-03-11",
+          "first": "2020-02-11",
+          "last": "2020-03-10",
+          "eligible": 20,
+          "hits": [
+            "2020-03-02"
+          ]
+        },
+        "SVB": {
+          "anchor": "2023-03-10",
+          "first": "2023-02-09",
+          "last": "2023-03-09",
+          "eligible": 20,
+          "hits": []
+        }
+      },
+      "detected": 3,
+      "eligible": 7773,
+      "skipped": 0,
+      "no_alarm_accuracy": 0.9897079634632703
+    }
+  },
+  "controlled": {
+    "metrics": {
+      "tp": 8,
+      "fp": 6,
+      "fn": 4,
+      "tn": 6,
+      "accuracy": 0.5833333333333334,
+      "precision": 0.5714285714285714,
+      "recall": 0.6666666666666666,
+      "specificity": 0.5,
+      "f1": 0.6153846153846154
+    },
+    "mistakes": [
+      6,
+      7,
+      10,
+      12,
+      16,
+      17,
+      18,
+      20,
+      21,
+      24
+    ]
+  },
+  "observed": {
+    "news": {
+      "metrics": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 78,
+        "accuracy": 1.0,
+        "precision": null,
+        "recall": null,
+        "specificity": 1.0,
+        "f1": null
+      },
+      "mistakes": []
+    },
+    "corrections": {
+      "tp": 33,
+      "fp": 0,
+      "fn": 0,
+      "tn": 67,
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "specificity": 1.0,
+      "f1": 1.0
+    }
+  },
+  "llm_rule_agreement": {
+    "tp": 4,
+    "fp": 36,
+    "fn": 0,
+    "tn": 0,
+    "accuracy": 0.1,
+    "precision": 0.1,
+    "recall": 1.0,
+    "specificity": 0.0,
+    "f1": 0.18181818181818182
+  },
+  "sha256": {
+    "fred": "882c635fb31f45ac5ea6d09092357f088545a9a56923a948a83194b83d2d7774",
+    "q": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+    "dart": "013e80adfe3e01a70225447cb686edc1d6c4a747a1649c5e45786b19c8701b09"
+  },
+  "live": {
+    "checks": [
+      {
+        "source": "ECB",
+        "predicted": "ALERT",
+        "expected": "NORMAL",
+        "agreement": false
+      },
+      {
+        "source": "FRED",
+        "predicted": "ALERT",
+        "expected": "NORMAL",
+        "agreement": false
+      }
+    ],
+    "finish": "length",
+    "feeds": {
+      "ECB": 63,
+      "Fed": 8,
+      "연합뉴스": 120,
+      "BBC": 47,
+      "DART": 100,
+      "FRED": 66,
+      "ECOS": 6
+    },
+    "sandbox": {
+      "settled": 5,
+      "rejected": 0,
+      "invalid": 0,
+      "LUMA_minor": 49986,
+      "NIMB_minor": 74077,
+      "high_outliers": 0,
+      "reconciled": true
+    }
+  }
+}

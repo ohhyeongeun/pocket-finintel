@@ -57,7 +57,7 @@ def brief(rows=(), *, db=":memory:", watch=(), as_of=None, move=3.0, gap=0.5, ag
         if watch and topic not in watch:
             continue
         if r["title"]:
-            news[day, topic, r["title"].casefold()].append(r)
+            news[day, topic, r["url"] if topic == "DART" else r["title"].casefold()].append(r)
         else:
             prices[topic][day].append(r)
 
