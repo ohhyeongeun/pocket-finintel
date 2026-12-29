@@ -49,3 +49,20 @@ class Suite(unittest.TestCase):
         self.assertTrue(replay(rows, "2025-01-22")["sandbox"]["reconciled"])
         with self.assertRaises(ValueError):
             replay(rows + [dict(rows[-1], value=200)], "2025-01-22")
+
+    def test_dashboard(self):
+        from pocket_finintel.desk import build, html
+        from datetime import date
+        row = dict(day="2026-01-01", title="<script>alert(1)</script>", source="A",
+                   url="https://example.org/", topic="A")
+        report = build([row], {"A": 1, "B": 0, "C": "HTTPError"}, date(2026, 1, 1))
+        self.assertEqual(report["errors"], ["C"])
+        page = html(report)
+        self.assertNotIn("<script>", page)
+        self.assertIn("자료 없음", page)
+
+    def test_dart_item(self):
+        xml = b"""<rss><channel><item><title>Example</title>
+        <link>https://dart.fss.or.kr/</link><pubDate>Tue, 29 Dec 2026 15:39:22 GMT</pubDate>
+        </item></channel></rss>"""
+        self.assertEqual(list(parse("DART", xml, ""))[0]["source"], "DART")
