@@ -27,3 +27,13 @@ class Suite(unittest.TestCase):
         exposures(h, graph(h))
         review(h)
         self.assertTrue(h[0]["risks"] and all(x["flags"] for x in h))
+
+    def test_local_only(self):
+        from pocket_finintel.analyst import summarize
+        from unittest.mock import Mock
+        from io import BytesIO
+        client = Mock()
+        client.open.return_value = BytesIO(b'{"response":"ok"}')
+        h = dict(risks=[], flags=[], events={}, title="SECRET")
+        self.assertEqual(summarize(dict(warnings=[], headlines=[h]), "test", client), "ok")
+        self.assertNotIn(b"SECRET", client.open.call_args.args[0].data)
