@@ -69,3 +69,25 @@ def exposures(headlines, edges):
         h["risks"] = match(h["title"], RISK)
         h["related"] = sorted({n for e in edges if set(e["nodes"]) & set(h["entities"])
                               for n in e["nodes"]} - set(h["entities"])) if h["risks"] else []
+
+
+def review(headlines):
+    """Surface conflicting directional claims for human review."""
+    groups = {}
+    for i, h in enumerate(headlines):
+        h["flags"] = []
+        if match(h["title"], {"check": ("정정", "오보", "사실무근", "가짜뉴스", "correction", "false claim") }):
+            h["flags"].append("정정·부인 표현")
+        if h["sources"] > 1:
+            h["flags"].append("동일 제목 재전송 가능")
+        direction = match(h["title"], {"up": ("상승", "인상", "증가", "rises", "raises"),
+                                       "down": ("하락", "인하", "감소", "falls", "cuts")})
+        if len(direction) == 1:
+            for entity in h["entities"]:
+                for event in h["events"]:
+                    key = (h["day"], entity, event)
+                    groups.setdefault(key, {}).setdefault(next(iter(direction)), []).append(i)
+    for key, sides in groups.items():
+        if len(sides) == 2:
+            for i in sides["up"] + sides["down"]:
+                headlines[i]["flags"].append("방향 상충 후보 · " + " / ".join(key))
