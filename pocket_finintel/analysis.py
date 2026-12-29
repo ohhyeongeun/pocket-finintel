@@ -59,3 +59,13 @@ def early_warning(rows, as_of):
         result.append(dict(topic=key[0], source=key[1], day=days[-1], move_pct=moves[-1],
                            threshold_pct=threshold, alert=moves[-1] >= threshold))
     return result
+
+RISK = {"지정학": ("sanctions", "tariff", "conflict", "war ", "관세", "제재", "전쟁", "분쟁"),
+        "공급망": ("shipping", "shortage", "supply chain", "공급망", "물류", "수출통제", "운송")}
+
+
+def exposures(headlines, edges):
+    for h in headlines:
+        h["risks"] = match(h["title"], RISK)
+        h["related"] = sorted({n for e in edges if set(e["nodes"]) & set(h["entities"])
+                              for n in e["nodes"]} - set(h["entities"])) if h["risks"] else []
