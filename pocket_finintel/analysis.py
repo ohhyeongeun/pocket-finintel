@@ -33,3 +33,29 @@ def graph(headlines, rules=ENTITIES):
         for pair in combinations(h["entities"], 2):
             edges.setdefault(pair, set()).update(r["url"] for r in h["evidence"])
     return [dict(nodes=list(pair), urls=sorted(urls)) for pair, urls in edges.items()]
+
+
+def early_warning(rows, as_of):
+    """Compare last session with preceding twenty daily absolute moves."""
+    from statistics import median
+    from datetime import date
+    result = []
+    for key in sorted({(r["topic"], r["source"]) for r in rows if r.get("value")}):
+        prices = {}
+        for r in rows:
+            if (r["topic"], r["source"]) == key and r.get("value") and r["day"] <= as_of:
+                prices.setdefault(r["day"], set()).add(float(r["value"]))
+        days = sorted(prices)[-22:]
+        if len(days) < 22 or any(len(prices[d]) != 1 for d in days):
+            continue
+        dates = [date.fromisoformat(d) for d in days] + [date.fromisoformat(as_of)]
+        if any((b-a).days > 5 for a, b in zip(dates, dates[1:])):
+            continue
+        p = [next(iter(prices[d])) for d in days]
+        moves = [abs(b/a-1)*100 for a, b in zip(p, p[1:])]
+        center = median(moves[:-1])
+        mad = median(abs(v-center) for v in moves[:-1])
+        threshold = max(1., center + 4*1.4826*mad)
+        result.append(dict(topic=key[0], source=key[1], day=days[-1], move_pct=moves[-1],
+                           threshold_pct=threshold, alert=moves[-1] >= threshold))
+    return result

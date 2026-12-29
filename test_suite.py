@@ -11,3 +11,10 @@ class Suite(unittest.TestCase):
         from pocket_finintel.analysis import graph
         h = dict(title="삼성전자 반도체", evidence=[dict(url="a")])
         self.assertEqual(graph([h, h])[0]["urls"], ["a"])
+
+    def test_shock(self):
+        from pocket_finintel.analysis import early_warning
+        rows = [dict(day=f"2025-01-{i:02}", topic="FX", source="A",
+                     value=105 if i == 22 else 100) for i in range(1, 23)]
+        self.assertTrue(early_warning(rows, "2025-01-22")[0]["alert"])
+        self.assertFalse(early_warning(rows, "2025-02-10"))
