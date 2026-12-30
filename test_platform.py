@@ -19,3 +19,9 @@ class Platform(unittest.TestCase):
         from pocket_finintel.korean import infer
         self.assertEqual(infer("A 인수", "B 인수 사실무근", ["A", "인수"]), "unknown")
         self.assertEqual(infer("A 인수", "A 인수 사실무근", ["A", "인수"]), "denied")
+
+    def test_amount(self):
+        from pocket_finintel.revisions import amount
+        self.assertIsNone(amount("계약금액", "1,000 / 2,000"))
+        self.assertIsNone(amount("계약금액", "1,000 천원"))
+        self.assertEqual(amount("계약금액", "1,000원"), 1000)
