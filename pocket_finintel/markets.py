@@ -68,3 +68,28 @@ def panel(folder=None, end=None):
             item["observed"][key] = prev
         else:
             yield item
+
+
+def regime(point):
+    """FX shock plus one corroborating flag. Thresholds are engineering choices."""
+    reasons = [label for label, active in (
+        ("VIX ≥ 25", point["VIXCLS"] >= 25),
+        ("Baa spread ≥ 2.5pp", point["BAA10Y"] >= 2.5),
+        ("10Y−2Y ≤ 0", point["T10Y2Y"] <= 0)) if active]
+    return dict(point, reasons=reasons, confirmed=bool(point["alert"] and reasons))
+
+
+def smoothed(hits, count, prior, strength=100):
+    """Shrink sparse bucket frequencies toward the training-set base rate."""
+    if not 0 <= hits <= count or not 0 <= prior <= 1 or strength <= 0:
+        raise ValueError("invalid calibration parameters")
+    return (hits + prior*strength)/(count+strength)
+
+
+def calibrate(past, flag):
+    # past consists solely of mature (confirmed, pre-event) pairs.
+    if not past:
+        return None
+    prior = (sum(y for _, y in past)+1)/(len(past)+2)
+    bucket = [y for f, y in past if f == flag]
+    return smoothed(sum(bucket), len(bucket), prior)
