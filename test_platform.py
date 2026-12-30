@@ -25,3 +25,12 @@ class Platform(unittest.TestCase):
         self.assertIsNone(amount("계약금액", "1,000 / 2,000"))
         self.assertIsNone(amount("계약금액", "1,000 천원"))
         self.assertEqual(amount("계약금액", "1,000원"), 1000)
+
+    def test_embargo(self):
+        from pocket_finintel.walk import evaluate
+        from datetime import date, timedelta
+        rows = [dict(day=(date(1999, 1, 1)+timedelta(days=i)).isoformat(),
+                     alert=False, confirmed=False) for i in range(400)]
+        self.assertEqual(evaluate(rows)["folds"][0]["trained_through"], "1999-12-21")
+        with self.assertRaises(ValueError):
+            evaluate(rows[::-1])
