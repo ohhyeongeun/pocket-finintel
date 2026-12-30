@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pocket-finintel"
-version = "1.8.0"
+version = "1.9.0"
 description = "Local financial intelligence briefs for personal projects"
 requires-python = ">=3.10"
 license = {file = "LICENSE"}
@@ -13,6 +13,7 @@ readme = "README.md"
 [project.scripts]
 finintel = "pocket_finintel.__main__:main"
 finintel-desk = "pocket_finintel.desk:main"
+finintel-monitor = "pocket_finintel.monitor:main"
 
 [tool.setuptools]
 packages = ["pocket_finintel"]

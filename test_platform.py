@@ -34,3 +34,17 @@ class Platform(unittest.TestCase):
         self.assertEqual(evaluate(rows)["folds"][0]["trained_through"], "1999-12-21")
         with self.assertRaises(ValueError):
             evaluate(rows[::-1])
+
+    def test_tick(self):
+        from pocket_finintel.monitor import sample
+        from datetime import datetime, timezone
+        import json
+        def tick(t, price):
+            return json.dumps([dict(market="KRW-BTC", trade_timestamp=t*1000, trade_price=price)])
+        now = datetime.fromtimestamp(500, timezone.utc)
+        a = sample(raw=tick(496, 100), now=now)
+        self.assertTrue(sample(a, tick(500, 103), now)["alert"])
+        with self.assertRaises(ValueError):
+            sample(raw=tick(100, 100), now=now)
+        with self.assertRaises(ValueError):
+            sample(a, tick(495, 90), now)
