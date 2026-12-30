@@ -10,6 +10,7 @@ from .analysis import classify, exposures, graph, review, early_warning
 from .bridge import replay
 from .analyst import summarize, local_gguf
 from .dart import filings
+from .korean import annotate
 
 
 def build(rows, counts, today, integrate=False, model=None, gguf=None):
@@ -18,6 +19,7 @@ def build(rows, counts, today, integrate=False, model=None, gguf=None):
     report["errors"] = [k for k, v in counts.items() if not isinstance(v, int)]
     news = report["headlines"]
     classify(news)
+    annotate(news)
     report["edges"] = graph(news)
     exposures(news, report["edges"])
     review(news)
@@ -92,6 +94,8 @@ summary{cursor:pointer;font-weight:bold}a{overflow-wrap:anywhere}
         out.append(f"<details><summary>{title} · {len(group)}건</summary>")
         for h in group:
             tags = [*h["events"], *h["risks"], *h["entities"], *h["flags"]]
+            if h.get("stance") in ("denied", "pending", "supported"):
+                tags.append({"denied":"부인 후보", "pending":"미확정 후보", "supported":"결정 후보"}[h["stance"]])
             if h["related"]:
                 tags.append("연관 후보 " + ", ".join(h["related"]))
             links = " ".join(f'<a rel="noreferrer" href="{e(r["url"])}">{e(r["source"])}</a>' for r in h["evidence"])

@@ -14,3 +14,8 @@ class Platform(unittest.TestCase):
         self.assertTrue(regime(dict(p, T10Y2Y=-1))["confirmed"])
         self.assertIsNone(calibrate([], True))
         self.assertGreater(calibrate([(True, True), (False, False)], True), 0.5)
+
+    def test_scoped(self):
+        from pocket_finintel.korean import infer
+        self.assertEqual(infer("A 인수", "B 인수 사실무근", ["A", "인수"]), "unknown")
+        self.assertEqual(infer("A 인수", "A 인수 사실무근", ["A", "인수"]), "denied")
