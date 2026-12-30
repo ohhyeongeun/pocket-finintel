@@ -43,3 +43,15 @@ def annotate(headlines):
     for h in headlines:
         if any(t in h["title"] for t in ("인수", "매각", "합병", "증자", "계약", "지분")):
             h["stance"] = stance(h["title"])
+
+
+def evaluate_replies(cases):
+    from .validation import metrics
+    results = []
+    for label, anchors, claim, reply, url in cases:
+        prediction = infer(claim, reply, anchors)
+        results.append(dict(label=label, predicted=prediction, source=url))
+    return dict(correct=sum(r["label"] == r["predicted"] for r in results),
+                total=len(results), cases=results,
+                denial=metrics((r["label"] == "denied", r["predicted"] == "denied")
+                               for r in results))
