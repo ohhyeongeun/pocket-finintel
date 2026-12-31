@@ -1,19 +1,28 @@
-# Pocket FinIntel 1.1
+# Pocket FinIntel 2.0
 
-[실제 모델·위기 백테스트·공시·상충 검증](EVALUATION.md) · [측정 JSON](evaluation.json)
+[검증 결과와 한계](V2.md) · [측정값 JSON](v2-results.json) · [1.1 비교 기준](EVALUATION.md)
 
-기본 경보는 환율의 급변을 표시합니다. 사전 경보 정밀도는 2.65%로 낮았습니다. 모델 출력은 신호나 결제를 변경하지 않습니다.
-금융 뉴스와 환율을 한 화면에서 검토하고, 환율 수익률을 기존 퀀트 엔진과 가상 원장으로 재현합니다. 원본 기사와 실행 결과는 GitHub에 자동 전송하지 않습니다.
+원·달러 환율과 미국 시장 스트레스 지표를 결합하고 한국어 보도와 DART 정정표를 검토하는 개인용 금융 상황실입니다. 로컬에서 실행하고 결과는 private 폴더에 저장합니다. 주문 기능은 없습니다.
 
-## 상황실 실행
+1995~2025년 직전 10개 관측일 기준으로 경보 정밀도는 2.65%에서 4.49%로 바뀌었습니다. 네 기준 사건 중 세 사건을 포착했습니다. 사후 평가이고 정밀도가 낮아 투자 결정에 사용하기에는 부적절합니다.
 
-Python 3.10 이상에서 저장소 루트로 이동해 실행하세요.
+## 시작하기
+
+Python 3.10 이상에서 다음 명령으로 상황실을 만듭니다. 상황실 기본 실행은 표준 라이브러리만 사용합니다.
 
 ```sh
-python -m pocket_finintel.desk
+git clone https://github.com/ohhyeongeun/pocket-finintel.git
+cd pocket-finintel
+python -m pocket_finintel.monitor --count 3 --interval 5
+python -m pocket_finintel.desk --amend 20261229801098
 ```
 
-**private/index.html**을 브라우저로 열면 환율 변동, 제목 동시 등장 관계, 정정·상충 후보, 공급망 기사와 원문 링크를 볼 수 있습니다. **private/desk.json**은 앱 연동용입니다. 매번 새로 수집하며 두 파일을 덮어씁니다. 별도 경로는 --out으로 지정하세요. 자동 새로고침은 없습니다. 수집 실패 또는 선택 모듈 오류 시 부분 결과와 종료 코드 2를 반환합니다. 0건은 조회 범위 내 자료가 없다는 뜻입니다.
+**private/index.html**에서 복합 경보, 시계열 그래프, 순차 검증, 정정 전후 표와 기사 출처를 확인하세요. **private/desk.json**은 다른 도구에서 읽을 수 있습니다. 파일은 실행마다 갱신됩니다. 출력 폴더는 --out으로 지정합니다. 데이터 수집에 실패하면 가능한 부분을 출력하고 종료 코드 2를 반환합니다. 0건은 수집 오류와 별도로 표시합니다.
+
+- 장중 시세가 필요 없으면 첫 번째 Python 명령은 생략합니다. 별도 터미널에서 `python -m pocket_finintel.monitor --count 0 --interval 30`을 실행하면 종료할 때까지 시세를 갱신합니다. **private/monitor.html**은 자동 갱신되고 상황실 본문은 실행 시점의 요약입니다. 모니터는 원화 비트코인 한 종목만 다룹니다.
+- --amend는 정정공시 접수번호를 여러 번 지정할 수 있습니다. 최근 공시 목록은 기본 당일 RSS 또는 --dart-date YYYY-MM-DD로 선택한 최근 100일 이내 첫 페이지입니다. 과거의 개별 정정표는 --amend를 사용하세요.
+- --light는 추가 거시 시계열과 정정표 조회를 생략합니다. `python -m pocket_finintel.walk`로 26개 연도별 검증을 재실행합니다. 파일 입력은 --folder 뒤에 DEXKOUS, VIXCLS, BAA10Y, T10Y2Y 네 CSV를 확장자 없이 담은 폴더를 지정합니다.
+- 추론은 선택 사항입니다. `python -m pip install '.[local]'` 후 `python -m pocket_finintel.compare /path/model.gguf --full`로 동일한 수치 비교를 실행합니다. --full 생략 시 8개만 평가합니다. 모델 파일은 별도로 준비합니다. Windows에서는 작은따옴표 대신 큰따옴표도 쓸 수 있습니다.
 
 ## 퀀트와 통합원장 동시 실행
 
@@ -47,8 +56,15 @@ $env:PYTHONPATH = "../quant-portfolio-audit;../unified-ledger-sandbox"
 | 0.8 | [로컬 AI](pocket_finintel/analyst.py)는 --model 뒤에 설치된 Ollama 모델명을 지정할 때만 동작. 127.0.0.1:11434로 변동 지표와 분류 건수만 전달 |
 | 0.9 | [연동 모듈](pocket_finintel/bridge.py)은 ECB 환율의 최근 5회 단순수익률 r에 대해 round(10000 × (1+r)) 최소단위의 가상 청구서를 생성하고 마지막 요청 재전송 후 대사 |
 | 1.0 | [상황실](pocket_finintel/desk.py)이 이번 수집 표본을 독립 HTML과 JSON으로 출력 |
+| 1.1 | [기준 검증](EVALUATION.md)과 DART 접수번호 중복 검사 |
+| 1.2–1.3 | [거시 패널](pocket_finintel/markets.py)과 조건부 경보 |
+| 1.4 | [로컬 GGUF 비교](pocket_finintel/compare.py) |
+| 1.5–1.7 | [한국어 응답 분류](pocket_finintel/korean.py), [정정 전후 표](pocket_finintel/revisions.py), [근거가 있는 사례](examples/korean_claims.json) |
+| 1.8 | [연도별 검증](pocket_finintel/walk.py) |
+| 1.9 | [장중 모니터](pocket_finintel/monitor.py) |
+| 2.0 | [통합 화면](pocket_finintel/platform.py)과 재현용 검증 자료 |
 
-뉴스는 제공처가 반환한 목록 중 UTC 기준 최근 100일 범위입니다. 단순 문자열 탐색은 부정문, 동음이의어, 다른 지표를 놓칠 수 있습니다. 관계망은 계약·납품의 증거가 아니며 상충 후보는 허위 판정이 아닙니다. 변동 경보의 위기 예측력은 검증하지 않았습니다. 피드별 이용 조건을 확인하고 기사 목록 및 개인 자료는 공개 저장소에 올리지 마세요.
+뉴스는 제공처가 반환한 목록 중 UTC 기준 최근 100일 범위입니다. 단순 문자열 탐색은 부정문, 동음이의어, 다른 지표를 놓칠 수 있습니다. 관계망은 계약·납품의 증거가 아니며 상충 후보는 허위 판정이 아닙니다. 네 사건에 대한 사후 검증만 수행했습니다. 피드별 이용 조건을 확인하고 기사 목록 및 개인 자료는 공개 저장소에 올리지 마세요.
 
 ## 경량 CLI와 Python API
 

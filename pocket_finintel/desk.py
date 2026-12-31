@@ -11,6 +11,7 @@ from .bridge import replay
 from .analyst import summarize, local_gguf
 from .dart import filings
 from .korean import annotate
+from .platform import cards, enrich
 
 
 def build(rows, counts, today, integrate=False, model=None, gguf=None):
@@ -56,11 +57,19 @@ article,details{background:white;border-radius:12px;padding:14px 18px;margin:8px
 section{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:8px}
 b,a{color:#096c68} strong{color:#ad411e} small{color:#506a78}
 summary{cursor:pointer;font-weight:bold}a{overflow-wrap:anywhere}
-</style><header>POCKET FININTEL / 1.1<h1>금융 정보 상황실</h1>""",
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;text-align:right}
+th,td{padding:6px 10px;white-space:nowrap;border-bottom:1px solid #d2e1e8}
+caption{text-align:left;font-weight:bold;padding:12px 0}thead,tbody tr:hover{background:#eef7f6}
+svg{display:block;width:100%;margin:12px 0}article{overflow-wrap:anywhere}
+article h2{margin:4px 0;font-size:26px;font-variant-numeric:tabular-nums}
+section article{min-width:0}summary:focus-visible{outline:3px solid #12827c}
+@media(max-width:550px){section{grid-template-columns:repeat(2,minmax(0,1fr))}article{padding:12px}}
+</style><header>POCKET FININTEL / 2.0<h1>금융 정보 상황실</h1>""",
            e(report["as_of"]) + " UTC · 최근 100일 이내 수집 표본</header>"]
     for err in report["errors"]:
         out.append(f"<strong>확인 필요 · {e(err)}</strong><br>")
-    out.append("<section>")
+    out.append(cards(report))
+    out.append("<h2>수집 상태</h2><section>")
     for k, v in report["feeds"].items():
         label = (f"{v}건" if v else "자료 없음") if isinstance(v, int) else v
         out.append(f"<article>{e(k)}<br><b>{e(label)}</b></article>")
@@ -111,7 +120,12 @@ def main():
     parser.add_argument("--gguf", type=Path)
     parser.add_argument("--dart-date")
     parser.add_argument("--out", type=Path, default=Path("private"))
+    parser.add_argument("--amend", action="append", default=[], help="DART receipt")
+    parser.add_argument("--macro-folder", help="folder containing four FRED CSVs named by series ID")
+    parser.add_argument("--light", action="store_true", help="skip macro and DART revision enrichment")
     args = parser.parse_args()
+    if args.light and (args.amend or args.macro_folder):
+        parser.error("--light excludes --amend and --macro-folder")
     today = datetime.now(timezone.utc).date()
     if args.dart_date:
         from datetime import date
@@ -131,6 +145,8 @@ def main():
         except Exception as exc:
             counts["DART"] = type(exc).__name__
     report = build(rows, counts, today, args.integrate, args.model, args.gguf)
+    if not args.light:
+        enrich(report, args.amend, args.out/"monitor.json", args.macro_folder)
     args.out.mkdir(parents=True, exist_ok=True)
     (args.out/"desk.json").write_text(json.dumps(report, ensure_ascii=False, allow_nan=False, indent=2), encoding="utf8")
     (args.out/"index.html").write_text(html(report), encoding="utf8")

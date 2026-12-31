@@ -33,7 +33,9 @@ def evaluate(rows):
             constant.append((base-labels[i])**2)
         folds.append(dict(year=year, trained_through=days[cutoff-1], n=len(ids),
                           train_rates=rates, observed=sum(labels[i] for i in ids),
-                          alarms=sum(rows[i]["confirmed"] for i in ids)))
+                          alarms=sum(rows[i]["confirmed"] for i in ids),
+                          hits=sum(labels[i] and rows[i]["confirmed"] for i in ids),
+                          fx_only=sum(rows[i]["alert"] for i in ids)))
         test.extend(ids)
     if not test:
         raise ValueError("insufficient history")
